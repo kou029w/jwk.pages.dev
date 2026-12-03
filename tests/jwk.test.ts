@@ -29,14 +29,11 @@ const properties = {
 
 const MLDSA = ["ML-DSA-44", "ML-DSA-65", "ML-DSA-87"];
 
-// プラットフォーム、ブラウザーごとの非対応アルゴリズム
-// prettier-ignore
 const unsupported: Record<string, Record<string, string[]>> = {
   linux:  { firefox: MLDSA, webkit: MLDSA },
   darwin: { firefox: MLDSA, webkit: MLDSA },
-  win32:  { firefox: MLDSA, webkit: [...MLDSA, "EdDSA", "Ed25519"] },
+  win32:  { firefox: MLDSA, webkit: MLDSA },
 };
-// prettier-ignore-end
 
 function escapeRegExp(value: string) {
   return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
