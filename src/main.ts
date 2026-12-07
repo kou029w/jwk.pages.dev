@@ -10,6 +10,10 @@ const form = document.querySelector("form") as HTMLFormElement;
 const publicKeyOutput = document.querySelector("#public") as HTMLPreElement;
 const privateKeyOutput = document.querySelector("#private") as HTMLPreElement;
 
+function isECDH(alg: string) {
+  return alg.startsWith("ECDH-ES");
+}
+
 async function onSubmit(e: SubmitEvent) {
   e.preventDefault();
   const data = new FormData(form);
@@ -40,8 +44,7 @@ async function onSubmit(e: SubmitEvent) {
   }[alg];
   const { privateKey, publicKey } = await generateKeyPair(alg, {
     extractable: true,
-    // jose defaults ECDH-ES to P-256
-    ...(alg.startsWith("ECDH-ES") && { crv: "P-384" }),
+    ...(isECDH(alg) && { crv: data.get("crv") as string }),
   });
   const jwk = await exportJWK(privateKey);
   const createKid = {
@@ -78,9 +81,9 @@ const webCryptoAlgorithm: Record<string, string> = {
   "ML-DSA-87": "ML-DSA-87",
 };
 
-async function isSupported(name: string) {
+async function isSupported(name: string, usages: KeyUsage[]) {
   try {
-    await crypto.subtle.generateKey({ name }, false, ["sign", "verify"]);
+    await crypto.subtle.generateKey({ name }, false, usages);
     return true;
   } catch {
     return false;
@@ -94,7 +97,7 @@ async function disableUnsupportedAlgorithms() {
     await Promise.all(
       Array.from(select.options).map(async (option) => {
         const name = webCryptoAlgorithm[option.value];
-        if (!name || (await isSupported(name))) return;
+        if (!name || (await isSupported(name, ["sign", "verify"]))) return;
         option.disabled = true;
         option.textContent += " - unsupported";
       }),
@@ -104,5 +107,25 @@ async function disableUnsupportedAlgorithms() {
   }
 }
 
+async function disableUnsupportedCurves() {
+  const select = form.elements.namedItem("crv") as HTMLSelectElement;
+  const option = Array.from(select.options).find((o) => o.value === "X25519");
+  if (!option || (await isSupported("X25519", ["deriveBits"]))) return;
+  option.disabled = true;
+  option.textContent += " - unsupported";
+}
+
+function updateCurve() {
+  const alg = form.elements.namedItem("alg") as HTMLSelectElement;
+  const crv = form.elements.namedItem("crv") as HTMLSelectElement;
+  crv.disabled = !isECDH(alg.value);
+}
+
 form?.addEventListener("submit", onSubmit);
+(form.elements.namedItem("alg") as HTMLSelectElement).addEventListener(
+  "change",
+  updateCurve,
+);
+updateCurve();
 disableUnsupportedAlgorithms();
+disableUnsupportedCurves();

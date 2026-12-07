@@ -81,23 +81,56 @@ test("ES384 is selected by default", async ({ page }) => {
   await expect(page.getByLabel("Algorithm")).toHaveValue("ES384");
 });
 
+test("Curve is enabled only for ECDH-ES", async ({ page }) => {
+  await page.goto("/");
+  const algorithm = page.getByLabel("Algorithm");
+  const curve = page.getByLabel("Curve");
+  await expect(curve).toBeDisabled();
+  await algorithm.selectOption({ label: "ECDH-ES" });
+  await expect(curve).toBeEnabled();
+  await expect(curve).toHaveValue("P-384");
+  await algorithm.selectOption({ label: "RSA-OAEP" });
+  await expect(curve).toBeDisabled();
+});
+
+// prettier-ignore
+const curves = {
+  "P-256": ["alg", "use", "kid", "kty", "crv", "x", "y", "d"],
+  "P-384": ["alg", "use", "kid", "kty", "crv", "x", "y", "d"],
+  "P-521": ["alg", "use", "kid", "kty", "crv", "x", "y", "d"],
+  X25519:  ["alg", "use", "kid", "kty", "crv", "x", "d"],
+};
+
 for (const algorithm of [
   "ECDH-ES",
   "ECDH-ES+A128KW",
   "ECDH-ES+A192KW",
   "ECDH-ES+A256KW",
 ]) {
-  test(`${algorithm} uses P-384`, async ({ page }) => {
-    await page.goto("/");
-    await page.getByLabel("Algorithm").selectOption({ label: algorithm });
-    await page.getByLabel("Generate").click();
+  for (const [crv, expected] of Object.entries(curves)) {
+    test(`${algorithm} with ${crv} has ${expected}`, async ({ page }) => {
+      await page.goto("/");
+      await page.getByLabel("Algorithm").selectOption({ label: algorithm });
 
-    const jwk = await page
-      .getByLabel("Private Key")
-      .getByText(/./)
-      .inputValue()
-      .then(JSON.parse);
+      const option = page.getByLabel("Curve").locator(`option[value="${crv}"]`);
+      test.skip(
+        await option.evaluate((o: HTMLOptionElement) => o.disabled),
+        `${crv} is not supported`,
+      );
+      await page.getByLabel("Curve").selectOption(crv);
+      await page.getByLabel("Generate").click();
 
-    expect(jwk).toHaveProperty("crv", "P-384");
-  });
+      const jwk = await page
+        .getByLabel("Private Key")
+        .getByText(/./)
+        .inputValue()
+        .then(JSON.parse);
+
+      expect(jwk).toHaveProperty("crv", crv);
+      for (const property of expected) {
+        expect(jwk).toHaveProperty(property, expect.stringMatching(/./));
+      }
+      expect(Object.keys(jwk)).toHaveLength(expected.length);
+    });
+  }
 }
