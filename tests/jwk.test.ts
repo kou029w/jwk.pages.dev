@@ -5,7 +5,7 @@ const properties = {
   "ECDSA (ES256) - not recommended": ["alg", "use", "kid", "kty", "crv", "x", "y", "d"],
   "ECDSA (ES384)":                   ["alg", "use", "kid", "kty", "crv", "x", "y", "d"],
   "ECDSA (ES512)":                   ["alg", "use", "kid", "kty", "crv", "x", "y", "d"],
-  "EdDSA - not recommended":         ["alg", "use", "kid", "kty", "crv", "x", "d"],
+  "EdDSA - deprecated":              ["alg", "use", "kid", "kty", "crv", "x", "d"],
   "Ed25519 - not recommended":       ["alg", "use", "kid", "kty", "crv", "x", "d"],
   "ML-DSA-44":                       ["alg", "use", "kid", "kty", "pub", "priv"],
   "ML-DSA-65":                       ["alg", "use", "kid", "kty", "pub", "priv"],
