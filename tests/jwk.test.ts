@@ -134,3 +134,44 @@ for (const algorithm of [
     });
   }
 }
+
+test("Modulus Length is enabled only for RSA", async ({ page }) => {
+  await page.goto("/");
+  const algorithm = page.getByLabel("Algorithm");
+  const modulusLength = page.getByLabel("Modulus Length");
+  await expect(modulusLength).toBeDisabled();
+  for (const label of [
+    "RSASSA-PKCS1-v1_5 (RS256)",
+    "RSASSA-PSS (PS256)",
+    "RSA-OAEP",
+  ]) {
+    await algorithm.selectOption({ label });
+    await expect(modulusLength).toBeEnabled();
+    await expect(modulusLength).toHaveValue("3072");
+  }
+  await algorithm.selectOption({ label: "ECDH-ES" });
+  await expect(modulusLength).toBeDisabled();
+});
+
+for (const algorithm of [
+  "RSASSA-PKCS1-v1_5 (RS256)",
+  "RSASSA-PSS (PS256)",
+  "RSA-OAEP",
+]) {
+  for (const bits of [2048, 3072, 4096]) {
+    test(`${algorithm} with ${bits} bits`, async ({ page }) => {
+      await page.goto("/");
+      await page.getByLabel("Algorithm").selectOption({ label: algorithm });
+      await page.getByLabel("Modulus Length").selectOption(String(bits));
+      await page.getByLabel("Generate").click();
+
+      const jwk = await page
+        .getByLabel("Private Key")
+        .getByText(/./)
+        .inputValue()
+        .then(JSON.parse);
+
+      expect(Buffer.from(jwk.n, "base64url")).toHaveLength(bits / 8);
+    });
+  }
+}

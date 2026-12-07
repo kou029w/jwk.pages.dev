@@ -14,6 +14,10 @@ function isECDH(alg: string) {
   return alg.startsWith("ECDH-ES");
 }
 
+function isRSA(alg: string) {
+  return /^(RS|PS)\d+$/.test(alg) || alg.startsWith("RSA-OAEP");
+}
+
 async function onSubmit(e: SubmitEvent) {
   e.preventDefault();
   const data = new FormData(form);
@@ -45,6 +49,9 @@ async function onSubmit(e: SubmitEvent) {
   const { privateKey, publicKey } = await generateKeyPair(alg, {
     extractable: true,
     ...(isECDH(alg) && { crv: data.get("crv") as string }),
+    ...(isRSA(alg) && {
+      modulusLength: Number(data.get("modulus-length")),
+    }),
   });
   const jwk = await exportJWK(privateKey);
   const createKid = {
@@ -115,17 +122,21 @@ async function disableUnsupportedCurves() {
   option.textContent += " - unsupported";
 }
 
-function updateCurve() {
+function updateOptions() {
   const alg = form.elements.namedItem("alg") as HTMLSelectElement;
   const crv = form.elements.namedItem("crv") as HTMLSelectElement;
+  const modulusLength = form.elements.namedItem(
+    "modulus-length",
+  ) as HTMLSelectElement;
   crv.disabled = !isECDH(alg.value);
+  modulusLength.disabled = !isRSA(alg.value);
 }
 
 form?.addEventListener("submit", onSubmit);
 (form.elements.namedItem("alg") as HTMLSelectElement).addEventListener(
   "change",
-  updateCurve,
+  updateOptions,
 );
-updateCurve();
+updateOptions();
 disableUnsupportedAlgorithms();
 disableUnsupportedCurves();
