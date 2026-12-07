@@ -20,7 +20,7 @@ const properties = {
   "ECDH-ES+A128KW":                  ["alg", "use", "kid", "kty", "crv", "x", "y", "d"],
   "ECDH-ES+A192KW":                  ["alg", "use", "kid", "kty", "crv", "x", "y", "d"],
   "ECDH-ES+A256KW":                  ["alg", "use", "kid", "kty", "crv", "x", "y", "d"],
-  "RSA-OAEP":                        ["alg", "use", "kid", "kty", "e", "n", "d", "p", "q", "dp", "dq", "qi"],
+  "RSA-OAEP - not recommended":      ["alg", "use", "kid", "kty", "e", "n", "d", "p", "q", "dp", "dq", "qi"],
   "RSA-OAEP-256":                    ["alg", "use", "kid", "kty", "e", "n", "d", "p", "q", "dp", "dq", "qi"],
   "RSA-OAEP-384":                    ["alg", "use", "kid", "kty", "e", "n", "d", "p", "q", "dp", "dq", "qi"],
   "RSA-OAEP-512":                    ["alg", "use", "kid", "kty", "e", "n", "d", "p", "q", "dp", "dq", "qi"],
@@ -89,7 +89,7 @@ test("Curve is enabled only for ECDH-ES", async ({ page }) => {
   await algorithm.selectOption({ label: "ECDH-ES" });
   await expect(curve).toBeEnabled();
   await expect(curve).toHaveValue("P-384");
-  await algorithm.selectOption({ label: "RSA-OAEP" });
+  await algorithm.selectOption({ label: "RSA-OAEP - not recommended" });
   await expect(curve).toBeDisabled();
 });
 
@@ -143,7 +143,7 @@ test("Modulus Length is enabled only for RSA", async ({ page }) => {
   for (const label of [
     "RSASSA-PKCS1-v1_5 (RS256)",
     "RSASSA-PSS (PS256)",
-    "RSA-OAEP",
+    "RSA-OAEP - not recommended",
   ]) {
     await algorithm.selectOption({ label });
     await expect(modulusLength).toBeEnabled();
@@ -156,7 +156,7 @@ test("Modulus Length is enabled only for RSA", async ({ page }) => {
 for (const algorithm of [
   "RSASSA-PKCS1-v1_5 (RS256)",
   "RSASSA-PSS (PS256)",
-  "RSA-OAEP",
+  "RSA-OAEP - not recommended",
 ]) {
   for (const bits of [2048, 3072, 4096]) {
     test(`${algorithm} with ${bits} bits`, async ({ page }) => {
