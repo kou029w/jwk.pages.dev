@@ -40,6 +40,8 @@ async function onSubmit(e: SubmitEvent) {
   }[alg];
   const { privateKey, publicKey } = await generateKeyPair(alg, {
     extractable: true,
+    // jose defaults ECDH-ES to P-256
+    ...(alg.startsWith("ECDH-ES") && { crv: "P-384" }),
   });
   const jwk = await exportJWK(privateKey);
   const createKid = {
