@@ -10,46 +10,53 @@ const form = document.querySelector("form") as HTMLFormElement;
 const publicKeyOutput = document.querySelector("#public") as HTMLPreElement;
 const privateKeyOutput = document.querySelector("#private") as HTMLPreElement;
 
-function isECDH(alg: string) {
-  return alg.startsWith("ECDH-ES");
+// ECDH-ES keys are EC by default, or OKP when X25519 is selected
+const algorithms: Record<
+  string,
+  { kty: "EC" | "OKP" | "AKP" | "RSA"; use: "sig" | "enc" }
+> = {
+  ES256: { kty: "EC", use: "sig" },
+  ES384: { kty: "EC", use: "sig" },
+  ES512: { kty: "EC", use: "sig" },
+  EdDSA: { kty: "OKP", use: "sig" },
+  Ed25519: { kty: "OKP", use: "sig" },
+  "ML-DSA-44": { kty: "AKP", use: "sig" },
+  "ML-DSA-65": { kty: "AKP", use: "sig" },
+  "ML-DSA-87": { kty: "AKP", use: "sig" },
+  RS256: { kty: "RSA", use: "sig" },
+  RS384: { kty: "RSA", use: "sig" },
+  RS512: { kty: "RSA", use: "sig" },
+  PS256: { kty: "RSA", use: "sig" },
+  PS384: { kty: "RSA", use: "sig" },
+  PS512: { kty: "RSA", use: "sig" },
+  "ECDH-ES": { kty: "EC", use: "enc" },
+  "ECDH-ES+A128KW": { kty: "EC", use: "enc" },
+  "ECDH-ES+A192KW": { kty: "EC", use: "enc" },
+  "ECDH-ES+A256KW": { kty: "EC", use: "enc" },
+  "RSA-OAEP": { kty: "RSA", use: "enc" },
+  "RSA-OAEP-256": { kty: "RSA", use: "enc" },
+  "RSA-OAEP-384": { kty: "RSA", use: "enc" },
+  "RSA-OAEP-512": { kty: "RSA", use: "enc" },
+};
+
+function hasCurveOption(alg: string) {
+  const { kty, use } = algorithms[alg] ?? {};
+  return kty === "EC" && use === "enc";
 }
 
-function isRSA(alg: string) {
-  return /^(RS|PS)\d+$/.test(alg) || alg.startsWith("RSA-OAEP");
+function hasModulusLengthOption(alg: string) {
+  return algorithms[alg]?.kty === "RSA";
 }
 
 async function onSubmit(e: SubmitEvent) {
   e.preventDefault();
   const data = new FormData(form);
   const alg = data.get("alg") as string;
-  const use = {
-    ES256: "sig",
-    ES384: "sig",
-    ES512: "sig",
-    EdDSA: "sig",
-    Ed25519: "sig",
-    "ML-DSA-44": "sig",
-    "ML-DSA-65": "sig",
-    "ML-DSA-87": "sig",
-    RS256: "sig",
-    RS384: "sig",
-    RS512: "sig",
-    PS256: "sig",
-    PS384: "sig",
-    PS512: "sig",
-    "ECDH-ES": "enc",
-    "ECDH-ES+A128KW": "enc",
-    "ECDH-ES+A192KW": "enc",
-    "ECDH-ES+A256KW": "enc",
-    "RSA-OAEP": "enc",
-    "RSA-OAEP-256": "enc",
-    "RSA-OAEP-384": "enc",
-    "RSA-OAEP-512": "enc",
-  }[alg];
+  const { use } = algorithms[alg];
   const { privateKey, publicKey } = await generateKeyPair(alg, {
     extractable: true,
-    ...(isECDH(alg) && { crv: data.get("crv") as string }),
-    ...(isRSA(alg) && {
+    ...(hasCurveOption(alg) && { crv: data.get("crv") as string }),
+    ...(hasModulusLengthOption(alg) && {
       modulusLength: Number(data.get("modulus-length")),
     }),
   });
@@ -128,8 +135,8 @@ function updateOptions() {
   const modulusLength = form.elements.namedItem(
     "modulus-length",
   ) as HTMLSelectElement;
-  crv.disabled = !isECDH(alg.value);
-  modulusLength.disabled = !isRSA(alg.value);
+  crv.disabled = !hasCurveOption(alg.value);
+  modulusLength.disabled = !hasModulusLengthOption(alg.value);
 }
 
 form?.addEventListener("submit", onSubmit);
