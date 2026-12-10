@@ -10,43 +10,34 @@ const form = document.querySelector("form") as HTMLFormElement;
 const publicKeyOutput = document.querySelector("#public") as HTMLPreElement;
 const privateKeyOutput = document.querySelector("#private") as HTMLPreElement;
 
-// ECDH-ES keys are EC by default, or OKP when X25519 is selected
-const algorithms: Record<
-  string,
-  { kty: "EC" | "OKP" | "AKP" | "RSA"; use: "sig" | "enc" }
-> = {
-  ES256: { kty: "EC", use: "sig" },
-  ES384: { kty: "EC", use: "sig" },
-  ES512: { kty: "EC", use: "sig" },
-  EdDSA: { kty: "OKP", use: "sig" },
-  Ed25519: { kty: "OKP", use: "sig" },
-  "ML-DSA-44": { kty: "AKP", use: "sig" },
-  "ML-DSA-65": { kty: "AKP", use: "sig" },
-  "ML-DSA-87": { kty: "AKP", use: "sig" },
-  RS256: { kty: "RSA", use: "sig" },
-  RS384: { kty: "RSA", use: "sig" },
-  RS512: { kty: "RSA", use: "sig" },
-  PS256: { kty: "RSA", use: "sig" },
-  PS384: { kty: "RSA", use: "sig" },
-  PS512: { kty: "RSA", use: "sig" },
-  "ECDH-ES": { kty: "EC", use: "enc" },
-  "ECDH-ES+A128KW": { kty: "EC", use: "enc" },
-  "ECDH-ES+A192KW": { kty: "EC", use: "enc" },
-  "ECDH-ES+A256KW": { kty: "EC", use: "enc" },
-  "RSA-OAEP": { kty: "RSA", use: "enc" },
-  "RSA-OAEP-256": { kty: "RSA", use: "enc" },
-  "RSA-OAEP-384": { kty: "RSA", use: "enc" },
-  "RSA-OAEP-512": { kty: "RSA", use: "enc" },
+type Option = "crv" | "modulus-length";
+
+const algorithms: Record<string, { use: "sig" | "enc"; options?: Option[] }> = {
+  ES256: { use: "sig" },
+  ES384: { use: "sig" },
+  ES512: { use: "sig" },
+  EdDSA: { use: "sig" },
+  Ed25519: { use: "sig" },
+  "ML-DSA-44": { use: "sig" },
+  "ML-DSA-65": { use: "sig" },
+  "ML-DSA-87": { use: "sig" },
+  RS256: { use: "sig", options: ["modulus-length"] },
+  RS384: { use: "sig", options: ["modulus-length"] },
+  RS512: { use: "sig", options: ["modulus-length"] },
+  PS256: { use: "sig", options: ["modulus-length"] },
+  PS384: { use: "sig", options: ["modulus-length"] },
+  PS512: { use: "sig", options: ["modulus-length"] },
+  "ECDH-ES": { use: "enc", options: ["crv"] },
+  "ECDH-ES+A128KW": { use: "enc", options: ["crv"] },
+  "ECDH-ES+A192KW": { use: "enc", options: ["crv"] },
+  "ECDH-ES+A256KW": { use: "enc", options: ["crv"] },
+  "RSA-OAEP": { use: "enc", options: ["modulus-length"] },
+  "RSA-OAEP-256": { use: "enc", options: ["modulus-length"] },
+  "RSA-OAEP-384": { use: "enc", options: ["modulus-length"] },
+  "RSA-OAEP-512": { use: "enc", options: ["modulus-length"] },
 };
 
-function hasCurveOption(alg: string) {
-  const { kty, use } = algorithms[alg] ?? {};
-  return kty === "EC" && use === "enc";
-}
-
-function hasModulusLengthOption(alg: string) {
-  return algorithms[alg]?.kty === "RSA";
-}
+const optionNames: Option[] = ["crv", "modulus-length"];
 
 async function onSubmit(e: SubmitEvent) {
   e.preventDefault();
@@ -55,8 +46,9 @@ async function onSubmit(e: SubmitEvent) {
   const { use } = algorithms[alg];
   const { privateKey, publicKey } = await generateKeyPair(alg, {
     extractable: true,
-    ...(hasCurveOption(alg) && { crv: data.get("crv") as string }),
-    ...(hasModulusLengthOption(alg) && {
+    // Options not used by the algorithm are disabled and so absent from FormData
+    ...(data.has("crv") && { crv: data.get("crv") as string }),
+    ...(data.has("modulus-length") && {
       modulusLength: Number(data.get("modulus-length")),
     }),
   });
@@ -131,12 +123,11 @@ async function disableUnsupportedCurves() {
 
 function updateOptions() {
   const alg = form.elements.namedItem("alg") as HTMLSelectElement;
-  const crv = form.elements.namedItem("crv") as HTMLSelectElement;
-  const modulusLength = form.elements.namedItem(
-    "modulus-length",
-  ) as HTMLSelectElement;
-  crv.disabled = !hasCurveOption(alg.value);
-  modulusLength.disabled = !hasModulusLengthOption(alg.value);
+  const options = algorithms[alg.value]?.options ?? [];
+  for (const name of optionNames) {
+    const select = form.elements.namedItem(name) as HTMLSelectElement;
+    select.disabled = !options.includes(name);
+  }
 }
 
 form?.addEventListener("submit", onSubmit);
