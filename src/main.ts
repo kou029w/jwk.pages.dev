@@ -10,36 +10,47 @@ const form = document.querySelector("form") as HTMLFormElement;
 const publicKeyOutput = document.querySelector("#public") as HTMLPreElement;
 const privateKeyOutput = document.querySelector("#private") as HTMLPreElement;
 
+type Option = "crv" | "modulus-length";
+
+const algorithms: Record<string, { use: "sig" | "enc"; options?: Option[] }> = {
+  ES256: { use: "sig" },
+  ES384: { use: "sig" },
+  ES512: { use: "sig" },
+  EdDSA: { use: "sig" },
+  Ed25519: { use: "sig" },
+  "ML-DSA-44": { use: "sig" },
+  "ML-DSA-65": { use: "sig" },
+  "ML-DSA-87": { use: "sig" },
+  RS256: { use: "sig", options: ["modulus-length"] },
+  RS384: { use: "sig", options: ["modulus-length"] },
+  RS512: { use: "sig", options: ["modulus-length"] },
+  PS256: { use: "sig", options: ["modulus-length"] },
+  PS384: { use: "sig", options: ["modulus-length"] },
+  PS512: { use: "sig", options: ["modulus-length"] },
+  "ECDH-ES": { use: "enc", options: ["crv"] },
+  "ECDH-ES+A128KW": { use: "enc", options: ["crv"] },
+  "ECDH-ES+A192KW": { use: "enc", options: ["crv"] },
+  "ECDH-ES+A256KW": { use: "enc", options: ["crv"] },
+  "RSA-OAEP": { use: "enc", options: ["modulus-length"] },
+  "RSA-OAEP-256": { use: "enc", options: ["modulus-length"] },
+  "RSA-OAEP-384": { use: "enc", options: ["modulus-length"] },
+  "RSA-OAEP-512": { use: "enc", options: ["modulus-length"] },
+};
+
+const optionNames: Option[] = ["crv", "modulus-length"];
+
 async function onSubmit(e: SubmitEvent) {
   e.preventDefault();
   const data = new FormData(form);
   const alg = data.get("alg") as string;
-  const use = {
-    ES256: "sig",
-    ES384: "sig",
-    ES512: "sig",
-    EdDSA: "sig",
-    Ed25519: "sig",
-    "ML-DSA-44": "sig",
-    "ML-DSA-65": "sig",
-    "ML-DSA-87": "sig",
-    RS256: "sig",
-    RS384: "sig",
-    RS512: "sig",
-    PS256: "sig",
-    PS384: "sig",
-    PS512: "sig",
-    "ECDH-ES": "enc",
-    "ECDH-ES+A128KW": "enc",
-    "ECDH-ES+A192KW": "enc",
-    "ECDH-ES+A256KW": "enc",
-    "RSA-OAEP": "enc",
-    "RSA-OAEP-256": "enc",
-    "RSA-OAEP-384": "enc",
-    "RSA-OAEP-512": "enc",
-  }[alg];
+  const { use } = algorithms[alg];
   const { privateKey, publicKey } = await generateKeyPair(alg, {
     extractable: true,
+    // Options not used by the algorithm are disabled and so absent from FormData
+    ...(data.has("crv") && { crv: data.get("crv") as string }),
+    ...(data.has("modulus-length") && {
+      modulusLength: Number(data.get("modulus-length")),
+    }),
   });
   const jwk = await exportJWK(privateKey);
   const createKid = {
@@ -76,9 +87,9 @@ const webCryptoAlgorithm: Record<string, string> = {
   "ML-DSA-87": "ML-DSA-87",
 };
 
-async function isSupported(name: string) {
+async function isSupported(name: string, usages: KeyUsage[]) {
   try {
-    await crypto.subtle.generateKey({ name }, false, ["sign", "verify"]);
+    await crypto.subtle.generateKey({ name }, false, usages);
     return true;
   } catch {
     return false;
@@ -92,7 +103,7 @@ async function disableUnsupportedAlgorithms() {
     await Promise.all(
       Array.from(select.options).map(async (option) => {
         const name = webCryptoAlgorithm[option.value];
-        if (!name || (await isSupported(name))) return;
+        if (!name || (await isSupported(name, ["sign", "verify"]))) return;
         option.disabled = true;
         option.textContent += " - unsupported";
       }),
@@ -102,5 +113,28 @@ async function disableUnsupportedAlgorithms() {
   }
 }
 
+async function disableUnsupportedCurves() {
+  const select = form.elements.namedItem("crv") as HTMLSelectElement;
+  const option = Array.from(select.options).find((o) => o.value === "X25519");
+  if (!option || (await isSupported("X25519", ["deriveBits"]))) return;
+  option.disabled = true;
+  option.textContent += " - unsupported";
+}
+
+function updateOptions() {
+  const alg = form.elements.namedItem("alg") as HTMLSelectElement;
+  const options = algorithms[alg.value]?.options ?? [];
+  for (const name of optionNames) {
+    const select = form.elements.namedItem(name) as HTMLSelectElement;
+    select.disabled = !options.includes(name);
+  }
+}
+
 form?.addEventListener("submit", onSubmit);
+(form.elements.namedItem("alg") as HTMLSelectElement).addEventListener(
+  "change",
+  updateOptions,
+);
+updateOptions();
 disableUnsupportedAlgorithms();
+disableUnsupportedCurves();

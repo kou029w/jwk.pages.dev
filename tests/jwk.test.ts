@@ -2,28 +2,28 @@ import { test, expect } from "@playwright/test";
 
 // prettier-ignore
 const properties = {
-  "ECDSA (ES256)":              ["alg", "use", "kid", "kty", "crv", "x", "y", "d"],
-  "ECDSA (ES384)":              ["alg", "use", "kid", "kty", "crv", "x", "y", "d"],
-  "ECDSA (ES512)":              ["alg", "use", "kid", "kty", "crv", "x", "y", "d"],
-  "EdDSA":                      ["alg", "use", "kid", "kty", "crv", "x", "d"],
-  "Ed25519":                    ["alg", "use", "kid", "kty", "crv", "x", "d"],
-  "ML-DSA-44":                  ["alg", "use", "kid", "kty", "pub", "priv"],
-  "ML-DSA-65":                  ["alg", "use", "kid", "kty", "pub", "priv"],
-  "ML-DSA-87":                  ["alg", "use", "kid", "kty", "pub", "priv"],
-  "RSASSA-PKCS1-v1_5 (RS256)":  ["alg", "use", "kid", "kty", "e", "n", "d", "p", "q", "dp", "dq", "qi"],
-  "RSASSA-PKCS1-v1_5 (RS384)":  ["alg", "use", "kid", "kty", "e", "n", "d", "p", "q", "dp", "dq", "qi"],
-  "RSASSA-PKCS1-v1_5 (RS512)":  ["alg", "use", "kid", "kty", "e", "n", "d", "p", "q", "dp", "dq", "qi"],
-  "RSASSA-PSS (PS256)":         ["alg", "use", "kid", "kty", "e", "n", "d", "p", "q", "dp", "dq", "qi"],
-  "RSASSA-PSS (PS384)":         ["alg", "use", "kid", "kty", "e", "n", "d", "p", "q", "dp", "dq", "qi"],
-  "RSASSA-PSS (PS512)":         ["alg", "use", "kid", "kty", "e", "n", "d", "p", "q", "dp", "dq", "qi"],
-  "ECDH-ES":                    ["alg", "use", "kid", "kty", "crv", "x", "y", "d"],
-  "ECDH-ES+A128KW":             ["alg", "use", "kid", "kty", "crv", "x", "y", "d"],
-  "ECDH-ES+A192KW":             ["alg", "use", "kid", "kty", "crv", "x", "y", "d"],
-  "ECDH-ES+A256KW":             ["alg", "use", "kid", "kty", "crv", "x", "y", "d"],
-  "RSA-OAEP":                   ["alg", "use", "kid", "kty", "e", "n", "d", "p", "q", "dp", "dq", "qi"],
-  "RSA-OAEP-256":               ["alg", "use", "kid", "kty", "e", "n", "d", "p", "q", "dp", "dq", "qi"],
-  "RSA-OAEP-384":               ["alg", "use", "kid", "kty", "e", "n", "d", "p", "q", "dp", "dq", "qi"],
-  "RSA-OAEP-512":               ["alg", "use", "kid", "kty", "e", "n", "d", "p", "q", "dp", "dq", "qi"],
+  "ECDSA (ES256) - not recommended": ["alg", "use", "kid", "kty", "crv", "x", "y", "d"],
+  "ECDSA (ES384)":                   ["alg", "use", "kid", "kty", "crv", "x", "y", "d"],
+  "ECDSA (ES512)":                   ["alg", "use", "kid", "kty", "crv", "x", "y", "d"],
+  "EdDSA - deprecated":              ["alg", "use", "kid", "kty", "crv", "x", "d"],
+  "Ed25519 - not recommended":       ["alg", "use", "kid", "kty", "crv", "x", "d"],
+  "ML-DSA-44":                       ["alg", "use", "kid", "kty", "pub", "priv"],
+  "ML-DSA-65":                       ["alg", "use", "kid", "kty", "pub", "priv"],
+  "ML-DSA-87":                       ["alg", "use", "kid", "kty", "pub", "priv"],
+  "RSASSA-PKCS1-v1_5 (RS256)":       ["alg", "use", "kid", "kty", "e", "n", "d", "p", "q", "dp", "dq", "qi"],
+  "RSASSA-PKCS1-v1_5 (RS384)":       ["alg", "use", "kid", "kty", "e", "n", "d", "p", "q", "dp", "dq", "qi"],
+  "RSASSA-PKCS1-v1_5 (RS512)":       ["alg", "use", "kid", "kty", "e", "n", "d", "p", "q", "dp", "dq", "qi"],
+  "RSASSA-PSS (PS256)":              ["alg", "use", "kid", "kty", "e", "n", "d", "p", "q", "dp", "dq", "qi"],
+  "RSASSA-PSS (PS384)":              ["alg", "use", "kid", "kty", "e", "n", "d", "p", "q", "dp", "dq", "qi"],
+  "RSASSA-PSS (PS512)":              ["alg", "use", "kid", "kty", "e", "n", "d", "p", "q", "dp", "dq", "qi"],
+  "ECDH-ES":                         ["alg", "use", "kid", "kty", "crv", "x", "y", "d"],
+  "ECDH-ES+A128KW":                  ["alg", "use", "kid", "kty", "crv", "x", "y", "d"],
+  "ECDH-ES+A192KW":                  ["alg", "use", "kid", "kty", "crv", "x", "y", "d"],
+  "ECDH-ES+A256KW":                  ["alg", "use", "kid", "kty", "crv", "x", "y", "d"],
+  "RSA-OAEP - not recommended":      ["alg", "use", "kid", "kty", "e", "n", "d", "p", "q", "dp", "dq", "qi"],
+  "RSA-OAEP-256":                    ["alg", "use", "kid", "kty", "e", "n", "d", "p", "q", "dp", "dq", "qi"],
+  "RSA-OAEP-384":                    ["alg", "use", "kid", "kty", "e", "n", "d", "p", "q", "dp", "dq", "qi"],
+  "RSA-OAEP-512":                    ["alg", "use", "kid", "kty", "e", "n", "d", "p", "q", "dp", "dq", "qi"],
 };
 // prettier-ignore-end
 
@@ -74,4 +74,104 @@ for (const [algorithm, expected] of Object.entries(properties)) {
 
     expect(Object.keys(jwk)).toHaveLength(expected.length);
   });
+}
+
+test("ES384 is selected by default", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.getByLabel("Algorithm")).toHaveValue("ES384");
+});
+
+test("Curve is enabled only for ECDH-ES", async ({ page }) => {
+  await page.goto("/");
+  const algorithm = page.getByLabel("Algorithm");
+  const curve = page.getByLabel("Curve");
+  await expect(curve).toBeDisabled();
+  await algorithm.selectOption({ label: "ECDH-ES" });
+  await expect(curve).toBeEnabled();
+  await expect(curve).toHaveValue("P-384");
+  await algorithm.selectOption({ label: "RSA-OAEP - not recommended" });
+  await expect(curve).toBeDisabled();
+});
+
+// prettier-ignore
+const curves = {
+  "P-256": ["alg", "use", "kid", "kty", "crv", "x", "y", "d"],
+  "P-384": ["alg", "use", "kid", "kty", "crv", "x", "y", "d"],
+  "P-521": ["alg", "use", "kid", "kty", "crv", "x", "y", "d"],
+  X25519:  ["alg", "use", "kid", "kty", "crv", "x", "d"],
+};
+
+for (const algorithm of [
+  "ECDH-ES",
+  "ECDH-ES+A128KW",
+  "ECDH-ES+A192KW",
+  "ECDH-ES+A256KW",
+]) {
+  for (const [crv, expected] of Object.entries(curves)) {
+    test(`${algorithm} with ${crv} has ${expected}`, async ({ page }) => {
+      await page.goto("/");
+      await page.getByLabel("Algorithm").selectOption({ label: algorithm });
+
+      const option = page.getByLabel("Curve").locator(`option[value="${crv}"]`);
+      test.skip(
+        await option.evaluate((o: HTMLOptionElement) => o.disabled),
+        `${crv} is not supported`,
+      );
+      await page.getByLabel("Curve").selectOption(crv);
+      await page.getByLabel("Generate").click();
+
+      const jwk = await page
+        .getByLabel("Private Key")
+        .getByText(/./)
+        .inputValue()
+        .then(JSON.parse);
+
+      expect(jwk).toHaveProperty("crv", crv);
+      for (const property of expected) {
+        expect(jwk).toHaveProperty(property, expect.stringMatching(/./));
+      }
+      expect(Object.keys(jwk)).toHaveLength(expected.length);
+    });
+  }
+}
+
+test("Modulus Length is enabled only for RSA", async ({ page }) => {
+  await page.goto("/");
+  const algorithm = page.getByLabel("Algorithm");
+  const modulusLength = page.getByLabel("Modulus Length");
+  await expect(modulusLength).toBeDisabled();
+  for (const label of [
+    "RSASSA-PKCS1-v1_5 (RS256)",
+    "RSASSA-PSS (PS256)",
+    "RSA-OAEP - not recommended",
+  ]) {
+    await algorithm.selectOption({ label });
+    await expect(modulusLength).toBeEnabled();
+    await expect(modulusLength).toHaveValue("3072");
+  }
+  await algorithm.selectOption({ label: "ECDH-ES" });
+  await expect(modulusLength).toBeDisabled();
+});
+
+for (const algorithm of [
+  "RSASSA-PKCS1-v1_5 (RS256)",
+  "RSASSA-PSS (PS256)",
+  "RSA-OAEP - not recommended",
+]) {
+  for (const bits of [2048, 3072, 4096]) {
+    test(`${algorithm} with ${bits} bits`, async ({ page }) => {
+      await page.goto("/");
+      await page.getByLabel("Algorithm").selectOption({ label: algorithm });
+      await page.getByLabel("Modulus Length").selectOption(String(bits));
+      await page.getByLabel("Generate").click();
+
+      const jwk = await page
+        .getByLabel("Private Key")
+        .getByText(/./)
+        .inputValue()
+        .then(JSON.parse);
+
+      expect(Buffer.from(jwk.n, "base64url")).toHaveLength(bits / 8);
+    });
+  }
 }
