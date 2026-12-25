@@ -4,6 +4,9 @@ on:
   workflow_run:
     workflows: deploy
     types: completed
+permissions:
+  contents: read
+
 jobs:
   test:
     strategy:
