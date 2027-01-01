@@ -75,3 +75,10 @@ for (const [algorithm, expected] of Object.entries(properties)) {
     expect(Object.keys(jwk)).toHaveLength(expected.length);
   });
 }
+
+test("generated keys are not editable", async ({ page }) => {
+  await page.goto("/");
+  for (const label of ["Private Key", "Public Key"]) {
+    await expect(page.getByLabel(label)).not.toBeEditable();
+  }
+});
