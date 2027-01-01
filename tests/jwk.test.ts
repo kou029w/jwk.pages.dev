@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { test, expect } from "@playwright/test";
 
 // prettier-ignore
@@ -193,6 +194,63 @@ for (const [algorithm, option, value] of [
     if ((await page.getByLabel("Algorithm").inputValue()) !== algorithm) return;
     await expect(page.getByLabel(option)).toBeEnabled();
     await expect(page.getByLabel(option)).toHaveValue(value);
+  });
+}
+
+test("SHA-3 Key IDs are disabled only if unsupported", async ({ page }) => {
+  await page.goto("/");
+  const select = page.getByLabel("Key ID");
+  await expect(select).toHaveAttribute("aria-busy", "false");
+  for (const bits of [256, 384, 512]) {
+    const supported = await page.evaluate(
+      (name) =>
+        crypto.subtle.digest(name, new Uint8Array()).then(
+          () => true,
+          () => false,
+        ),
+      `SHA3-${bits}`,
+    );
+    for (const method of ["rfc7638", "rfc9278"]) {
+      const option = select.locator(`option[value="${method}-sha3-${bits}"]`);
+      await expect(option).toHaveJSProperty("disabled", !supported);
+    }
+  }
+});
+
+for (const bits of [256, 384, 512]) {
+  test(`Key ID is the SHA3-${bits} thumbprint`, async ({ page }) => {
+    // Emulate SHA-3, which not every browser supports
+    await page.exposeFunction("sha3", (name: string, data: number[]) => [
+      ...createHash(name.toLowerCase()).update(Uint8Array.from(data)).digest(),
+    ]);
+    await page.addInitScript(() => {
+      const digest = crypto.subtle.digest.bind(crypto.subtle);
+      crypto.subtle.digest = async (name, data) => {
+        if (!String(name).startsWith("SHA3-")) return digest(name, data);
+        const bytes = Array.from(new Uint8Array(data as Uint8Array));
+        return Uint8Array.from(await (window as any).sha3(name, bytes)).buffer;
+      };
+    });
+    await page.goto("/");
+    const select = page.getByLabel("Key ID");
+    await expect(select).toHaveAttribute("aria-busy", "false");
+
+    for (const [method, prefix] of [
+      ["rfc7638", ""],
+      ["rfc9278", `urn:ietf:params:oauth:jwk-thumbprint:sha3-${bits}:`],
+    ]) {
+      await select.selectOption(`${method}-sha3-${bits}`);
+      await page.getByLabel("Generate").click();
+      const output = page.getByLabel("Public Key");
+      await expect(output).toHaveText(
+        prefix ? /"kid": "urn:/ : /"kid": "(?!urn:)/,
+      );
+      const { kid, crv, kty, x, y } = JSON.parse(await output.inputValue());
+      const thumbprint = createHash(`sha3-${bits}`)
+        .update(JSON.stringify({ crv, kty, x, y }))
+        .digest("base64url");
+      expect(kid).toBe(prefix + thumbprint);
+    }
   });
 }
 

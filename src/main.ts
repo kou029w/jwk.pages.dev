@@ -58,9 +58,15 @@ async function onSubmit(e: SubmitEvent) {
     "rfc7638-s256": () => calculateJwkThumbprint(jwk, "sha256"),
     "rfc7638-s384": () => calculateJwkThumbprint(jwk, "sha384"),
     "rfc7638-s512": () => calculateJwkThumbprint(jwk, "sha512"),
+    "rfc7638-sha3-256": () => calculateJwkThumbprint(jwk, "sha3-256"),
+    "rfc7638-sha3-384": () => calculateJwkThumbprint(jwk, "sha3-384"),
+    "rfc7638-sha3-512": () => calculateJwkThumbprint(jwk, "sha3-512"),
     "rfc9278-s256": () => calculateJwkThumbprintUri(jwk, "sha256"),
     "rfc9278-s384": () => calculateJwkThumbprintUri(jwk, "sha384"),
     "rfc9278-s512": () => calculateJwkThumbprintUri(jwk, "sha512"),
+    "rfc9278-sha3-256": () => calculateJwkThumbprintUri(jwk, "sha3-256"),
+    "rfc9278-sha3-384": () => calculateJwkThumbprintUri(jwk, "sha3-384"),
+    "rfc9278-sha3-512": () => calculateJwkThumbprintUri(jwk, "sha3-512"),
     uuid: () => crypto.randomUUID(),
     "uuid-uri": () => `urn:uuid:${crypto.randomUUID()}`,
     "unix-timestamp": () => String(Math.floor(new Date().getTime() / 1_000)),
@@ -129,6 +135,32 @@ async function disableUnsupportedCurves() {
   }
 }
 
+async function isDigestSupported(name: string) {
+  try {
+    await crypto.subtle.digest(name, new Uint8Array());
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+async function disableUnsupportedKidMethods() {
+  const select = form.elements.namedItem("kid-method") as HTMLSelectElement;
+  select.setAttribute("aria-busy", "true");
+  try {
+    await Promise.all(
+      Array.from(select.options).map(async (option) => {
+        const name = option.value.match(/sha3-\d+$/)?.[0].toUpperCase();
+        if (!name || (await isDigestSupported(name))) return;
+        option.disabled = true;
+        option.textContent += " - unsupported";
+      }),
+    );
+  } finally {
+    select.setAttribute("aria-busy", "false");
+  }
+}
+
 function updateOptions() {
   const alg = form.elements.namedItem("alg") as HTMLSelectElement;
   const options = algorithms[alg.value]?.options ?? [];
@@ -148,3 +180,4 @@ window.addEventListener("pageshow", updateOptions);
 updateOptions();
 disableUnsupportedAlgorithms();
 disableUnsupportedCurves();
+disableUnsupportedKidMethods();
