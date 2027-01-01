@@ -6,6 +6,7 @@
     <title>JSON Web Key Generator</title>
     <script type="module" src="/main.js"></script>
     <link rel="stylesheet" href="/main.css" />
+    <link rel="stylesheet" href="/style.css" />
   </head>
   <body>
     <header>
@@ -19,7 +20,7 @@
     <hr />
     <main>
       <form>
-        <label style="display: block">
+        <label>
           Algorithm
           <select name="alg">
             <!-- https://www.iana.org/assignments/jose/web-signature-encryption-algorithms.csv -->
@@ -47,7 +48,7 @@
             <option>RSA-OAEP-512</option>
           </select>
         </label>
-        <label style="display: block">
+        <label>
           Curve
           <select name="crv" disabled>
             <option value="P-256">P-256 - not recommended</option>
@@ -56,7 +57,7 @@
             <option value="X25519">X25519 - not recommended</option>
           </select>
         </label>
-        <label style="display: block">
+        <label>
           Modulus Length
           <select name="modulus-length" disabled>
             <option value="2048">2048 bits - not recommended</option>
@@ -64,7 +65,7 @@
             <option value="4096">4096 bits</option>
           </select>
         </label>
-        <label style="display: block">
+        <label>
           Key ID
           <select name="kid-method">
             <option value="rfc7638-s256">JWK Thumbprint (SHA-256)</option>
@@ -86,38 +87,29 @@
           type="submit"
           value="Generate"
           aria-label="Generate"
-          style="display: block"
         />
       </form>
       <p>
         <label>
           Private Key
-          <textarea id="private" rows="11"></textarea>
+          <textarea
+            id="private"
+            rows="11"
+            readonly
+            autocomplete="off"
+            spellcheck="false"
+          ></textarea>
         </label>
         <label>
           Public Key
-          <textarea id="public" rows="10"></textarea>
+          <textarea
+            id="public"
+            rows="10"
+            readonly
+            autocomplete="off"
+            spellcheck="false"
+          ></textarea>
         </label>
-        <style>
-          label {
-            display: block;
-            inline-size: 100%;
-            &:has(#private):not(:focus-within) {
-              position: relative;
-              cursor: pointer;
-              &::after {
-                content: "Click to reveal";
-                position: absolute;
-                inset: 1lh 0 0;
-                display: grid;
-                place-items: center;
-                pointer-events: none;
-                color: var(--color-text-secondary);
-                background: var(--color-surface);
-              }
-            }
-          }
-        </style>
       </p>
     </main>
     <hr />

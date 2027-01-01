@@ -6,8 +6,8 @@
   "license": "MIT",
   "scripts": {
     "test": "playwright test",
-    "build": "esbuild --bundle --loader:.html=copy --outdir=dist src/*",
-    "start": "esbuild --bundle --loader:.html=copy --outdir=dist --servedir=dist src/*"
+    "build": "esbuild --bundle --loader:.html=copy --loader:=copy --outdir=dist src/*",
+    "start": "esbuild --bundle --loader:.html=copy --loader:=copy --outdir=dist --servedir=dist src/*"
   },
   "devDependencies": {
     "@fogtype/css": "1.1.0",

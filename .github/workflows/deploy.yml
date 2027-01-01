@@ -3,6 +3,7 @@ on:
   workflow_dispatch:
   push:
     branches: main
+permissions: {}
 jobs:
   deploy:
     if: github.ref == 'refs/heads/main'
