@@ -6,14 +6,14 @@
   "license": "MIT",
   "scripts": {
     "test": "playwright test",
-    "build": "esbuild --bundle --loader:.html=copy --outdir=dist src/*",
-    "start": "esbuild --bundle --loader:.html=copy --outdir=dist --servedir=dist src/*"
+    "build": "esbuild --bundle --loader:.html=copy --loader:=copy --outdir=dist src/*",
+    "start": "esbuild --bundle --loader:.html=copy --loader:=copy --outdir=dist --servedir=dist src/*"
   },
   "devDependencies": {
     "@fogtype/css": "1.1.0",
-    "@playwright/test": "1.65.1",
-    "@types/node": "26.6.11",
+    "@playwright/test": "1.66.1",
+    "@types/node": "26.6.12",
     "esbuild": "0.28.2",
-    "jose": "6.2.18"
+    "jose": "6.3.1"
   }
 }

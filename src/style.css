@@ -1,0 +1,22 @@
+label {
+  display: block;
+  inline-size: 100%;
+  &:has(#private):not(:focus-within) {
+    position: relative;
+    cursor: pointer;
+    &::after {
+      content: "Click to reveal";
+      position: absolute;
+      inset: 1lh 0 0;
+      display: grid;
+      place-items: center;
+      pointer-events: none;
+      color: var(--color-text-secondary);
+      background: var(--color-surface);
+    }
+  }
+}
+
+input[type="submit"] {
+  display: block;
+}
