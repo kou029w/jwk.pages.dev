@@ -115,10 +115,17 @@ async function disableUnsupportedAlgorithms() {
 
 async function disableUnsupportedCurves() {
   const select = form.elements.namedItem("crv") as HTMLSelectElement;
-  const option = Array.from(select.options).find((o) => o.value === "X25519");
-  if (!option || (await isSupported("X25519", ["deriveBits"]))) return;
-  option.disabled = true;
-  option.textContent += " - unsupported";
+  select.setAttribute("aria-busy", "true");
+  try {
+    const option = Array.from(select.options).find(
+      (o) => o.value === "X25519",
+    );
+    if (!option || (await isSupported("X25519", ["deriveBits"]))) return;
+    option.disabled = true;
+    option.textContent += " - unsupported";
+  } finally {
+    select.setAttribute("aria-busy", "false");
+  }
 }
 
 function updateOptions() {

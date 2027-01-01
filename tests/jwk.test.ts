@@ -112,12 +112,14 @@ for (const algorithm of [
       await page.goto("/");
       await page.getByLabel("Algorithm").selectOption({ label: algorithm });
 
-      const option = page.getByLabel("Curve").locator(`option[value="${crv}"]`);
+      const curve = page.getByLabel("Curve");
+      await expect(curve).toHaveAttribute("aria-busy", "false");
+      const option = curve.locator(`option[value="${crv}"]`);
       test.skip(
         await option.evaluate((o: HTMLOptionElement) => o.disabled),
         `${crv} is not supported`,
       );
-      await page.getByLabel("Curve").selectOption(crv);
+      await curve.selectOption(crv);
       await page.getByLabel("Generate").click();
 
       const jwk = await page
