@@ -41,6 +41,7 @@ const optionNames: Option[] = ["crv", "modulus-length"];
 
 async function onSubmit(e: SubmitEvent) {
   e.preventDefault();
+  updateOptions();
   const data = new FormData(form);
   const alg = data.get("alg") as string;
   const { use } = algorithms[alg];
@@ -142,6 +143,8 @@ form?.addEventListener("submit", onSubmit);
   "change",
   updateOptions,
 );
+// Browsers may restore the selected algorithm without firing a change event
+window.addEventListener("pageshow", updateOptions);
 updateOptions();
 disableUnsupportedAlgorithms();
 disableUnsupportedCurves();

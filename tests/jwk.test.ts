@@ -178,6 +178,24 @@ for (const algorithm of [
   }
 }
 
+for (const [algorithm, option, value] of [
+  ["RS256", "Modulus Length", "3072"],
+  ["ECDH-ES", "Curve", "P-384"],
+]) {
+  test(`${option} is enabled for ${algorithm} after going back`, async ({
+    page,
+  }) => {
+    await page.goto("/");
+    await page.getByLabel("Algorithm").selectOption(algorithm);
+    await page.goto("about:blank");
+    await page.goBack();
+    // Not every browser restores the selection
+    if ((await page.getByLabel("Algorithm").inputValue()) !== algorithm) return;
+    await expect(page.getByLabel(option)).toBeEnabled();
+    await expect(page.getByLabel(option)).toHaveValue(value);
+  });
+}
+
 test("generated keys are not editable", async ({ page }) => {
   await page.goto("/");
   for (const label of ["Private Key", "Public Key"]) {
